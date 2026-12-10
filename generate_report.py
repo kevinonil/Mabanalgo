@@ -28,6 +28,7 @@ if actual_hex != EXPECTED_HEX:
     raise ValueError(f"Worked example mismatch: expected {EXPECTED_HEX}, got {actual_hex}")
 
 pdfmetrics.registerFont(TTFont("Lalezar", str(FONT)))
+pdfmetrics.registerFont(TTFont("DejaVuSans", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"))
 pdfmetrics.registerFont(TTFont("DejaVuMono", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"))
 
 NAVY = colors.HexColor("#263B5A")
@@ -52,16 +53,16 @@ heading = ParagraphStyle(
     alignment=TA_RIGHT, textColor=NAVY, spaceBefore=5, spaceAfter=7
 )
 body = ParagraphStyle(
-    "BodyFa", fontName="Lalezar", fontSize=12, leading=22,
-    alignment=TA_RIGHT, textColor=INK, spaceAfter=7
+    "BodyFa", fontName="DejaVuSans", fontSize=10.8, leading=21,
+    alignment=TA_RIGHT, textColor=INK, spaceAfter=8, wordWrap="RTL"
 )
 small = ParagraphStyle(
-    "SmallFa", fontName="Lalezar", fontSize=10.5, leading=18,
-    alignment=TA_RIGHT, textColor=MUTED
+    "SmallFa", fontName="DejaVuSans", fontSize=9.5, leading=17,
+    alignment=TA_RIGHT, textColor=MUTED, wordWrap="RTL"
 )
 center = ParagraphStyle(
-    "CenterFa", fontName="Lalezar", fontSize=13, leading=22,
-    alignment=TA_CENTER, textColor=INK
+    "CenterFa", fontName="DejaVuSans", fontSize=10.8, leading=20,
+    alignment=TA_CENTER, textColor=INK, wordWrap="RTL"
 )
 code_style = ParagraphStyle(
     "Code", fontName="DejaVuMono", fontSize=10, leading=17,
@@ -74,6 +75,16 @@ def fa(text, style=body):
 def code(text):
     safe = escape(text).replace("\n", "<br/>")
     return Paragraph(safe, code_style)
+
+def labeled_code(label, value):
+    # Shape Persian separately from the left-to-right hexadecimal value.
+    row = Table([[code(value), fa(label, center)]], colWidths=[100 * mm, 65 * mm])
+    row.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+    ]))
+    return panel(row)
 
 def panel(flowable):
     table = Table([[flowable]], colWidths=[165 * mm])
@@ -183,9 +194,9 @@ story += [
     panel(code("12FC9447151618EC")),
     Spacer(1, 4 * mm),
     fa("حاصل ۱۶ رقم دارد؛ بنابراین آن را از سمت چپ به دو بلوک ۸ رقمی تقسیم می‌کنیم:"),
-    panel(code("بلوک اول:  12FC9447")),
+    labeled_code("بلوک اول", "12FC9447"),
     Spacer(1, 2 * mm),
-    panel(code("بلوک دوم:  151618EC")),
+    labeled_code("بلوک دوم", "151618EC"),
     Spacer(1, 3 * mm),
     fa("پس خروجی نهایی این مثال شامل دو بلوک بالا است."),
     fa("۵. شبه‌کد", heading),
